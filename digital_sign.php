@@ -18,16 +18,14 @@ $id = (int) ($_GET['id'] ?? 0);
 
 $error = '';
 $row = null;
-$back_url = $base_url . 'delivery_earnings';
+$back_url = $base_url . 'weekly_sign';
 $type_label = '';
 
 $table = digital_sign_table($type);
 
 if ($type === 'delivery') {
-    $back_url = $base_url . 'delivery_earnings';
     $type_label = 'Delivery';
 } elseif ($type === 'ride') {
-    $back_url = $base_url . 'ride_sharing_earnings';
     $type_label = 'Ride Sharing';
 } else {
     $error = 'Invalid type. Use delivery or ride.';
@@ -37,10 +35,10 @@ if ($error === '' && $id <= 0) {
     $error = 'Missing record id.';
 }
 
-// ---- Load earning + employee name ----
+// ---- Load earning + employee name / company ----
 if ($error === '') {
     $join = 'LEFT JOIN add_employee_details ON add_employee_details.id = ' . $table . '.employee_id';
-    $columns = $table . '.*, add_employee_details.name';
+    $columns = $table . '.*, add_employee_details.name, add_employee_details.company_name';
     $where = $table . '.id = ' . $id;
 
     $obj->select($table, $columns, $join, $where, null, 1);
@@ -55,6 +53,7 @@ if ($error === '') {
 
 // ---- Prepare display values ----
 $employee_name = '';
+$company_name = '';
 $signature_file = '';
 $already_signed = false;
 $amount = 0;
@@ -63,6 +62,7 @@ $date_range = '';
 
 if ($row) {
     $employee_name = $row['name'] ?? '';
+    $company_name = $row['company_name'] ?? '';
     $signature_file = trim($row['signature_image'] ?? '');
     $already_signed = ($signature_file !== '');
     $amount = (float) ($row['total_balance'] ?? 0);
@@ -70,6 +70,15 @@ if ($row) {
 
     if (!empty($row['week_start']) && !empty($row['week_end'])) {
         $date_range = formatDate($row['week_start']) . ' to ' . formatDate($row['week_end']);
+    }
+
+    // Go back to the same week on the Weekly Sign list
+    $back_year = (int) ($row['week_year'] ?? 0);
+    $back_week = (int) ($row['week_number'] ?? 0);
+    if ($back_year > 0 && $back_week > 0) {
+        $back_url = $base_url . 'weekly_sign?week_year=' . $back_year
+            . '&week_number=' . $back_week
+            . '&type=' . urlencode($type);
     }
 }
 
@@ -109,7 +118,7 @@ $can_sign = ($error === '' && $row && !$already_signed);
 </head>
 <body>
 <div class="sign-box">
-    <a class="back-link" href="<?= htmlspecialchars($back_url) ?>">&larr; Back to earnings</a>
+    <a class="back-link" href="<?= htmlspecialchars($back_url) ?>">&larr; Back to Weekly Sign</a>
     <h2>Digital Sign — <?= htmlspecialchars($type_label) ?></h2>
 
     <?php if ($error !== ''): ?>
@@ -124,6 +133,10 @@ $can_sign = ($error === '' && $row && !$already_signed);
         <div class="info-row">
             <span class="label">Employee</span>
             <span class="value"><?= htmlspecialchars($employee_name) ?></span>
+        </div>
+        <div class="info-row">
+            <span class="label">Company</span>
+            <span class="value"><?= htmlspecialchars($company_name) ?></span>
         </div>
         <div class="info-row">
             <span class="label">Week</span>

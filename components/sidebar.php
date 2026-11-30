@@ -22,6 +22,7 @@ $show_delivery_open = in_array($current_page, $delivery_pages, true);
 $show_ridesharing_open = in_array($current_page, $ridesharing_pages, true);
 $show_attendance_open = in_array($current_page, $attendance_pages, true);
 $is_dashboard = ($current_page === 'index');
+$is_weekly_sign = ($current_page === 'weekly_sign');
 $is_rate_manager = isRateManager();
 $is_employee_manager = isEmployeeManager();
 
@@ -189,6 +190,14 @@ if ($is_rate_manager) {
                         <a href="ride_sharing_earnings"><span class="title">Ride Sharing Earnings</span></a>
                     </li>
                 </ul>
+            </li>
+
+            <!-- Weekly Sign (Delivery + Ride) -->
+            <li class="<?= $is_weekly_sign ? 'active' : '' ?>">
+                <a href="weekly_sign">
+                    <i class="entypo-pencil"></i>
+                    <span class="title">Weekly Sign</span>
+                </a>
             </li>
 
             <!-- Attendance -->
