@@ -3,22 +3,21 @@
  * Batch number helpers — assign company batch codes by joining date.
  *
  * Examples:
- *   DHOTHAR HR SERVICES S.R.L          → DHOTHAR HR - D0001
- *   DHOTHAR INTERNATINOAL IMPEX S.R.L  → DHOTHAR IMPEX - I0001
- *   DIG LOGISTICS S.R.L                → DIG LOGISTICS - L0001
+ *   DHOTHAR HR SERVICES S.R.L → D0001
+ *   DIG LOGISTICS S.R.L       → L0001
  */
 
 /**
- * Company name → [label, letter code]
+ * Company name → letter code
  */
 function batch_number_company_map()
 {
     return [
-        'DHOTHAR HR SERVICES S.R.L' => ['DHOTHAR HR', 'D'],
-        'DHOTHAR INTERNATINOAL IMPEX S.R.L' => ['DHOTHAR IMPEX', 'I'],
-        'DIG LOGISTICS S.R.L' => ['DIG LOGISTICS', 'L'],
-        'PASIO' => ['PASIO', 'P'],
-        'RENT WITH ME S.R.L' => ['RENT S.R.L', 'R'],
+        'DHOTHAR HR SERVICES S.R.L' => 'D',
+        'DHOTHAR INTERNATINOAL IMPEX S.R.L' => 'I',
+        'DIG LOGISTICS S.R.L' => 'L',
+        'PASIO' => 'P',
+        'RENT WITH ME S.R.L' => 'R',
     ];
 }
 
@@ -41,11 +40,11 @@ function batch_number_ensure_column($db)
 }
 
 /**
- * Build batch code like: DHOTHAR HR - D0001
+ * Build batch code like: D0001
  */
-function batch_number_format($label, $letter, $num)
+function batch_number_format($letter, $num)
 {
-    return $label . ' - ' . $letter . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
+    return $letter . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
 }
 
 /**
@@ -80,10 +79,8 @@ function batch_number_rebuild($db, $company_name = null)
         $companies = [$company_name => $map[$company_name]];
     }
 
-    foreach ($companies as $company => $info) {
+    foreach ($companies as $company => $letter) {
         $safe = $db->escape($company);
-        $label = $info[0];
-        $letter = $info[1];
 
         $db->select(
             'add_employee_details',
@@ -101,7 +98,7 @@ function batch_number_rebuild($db, $company_name = null)
         $num = 1;
         foreach ($rows as $row) {
             $id = (int) $row['id'];
-            $code = batch_number_format($label, $letter, $num);
+            $code = batch_number_format($letter, $num);
             $safe_code = $db->escape($code);
             $db->update(
                 'add_employee_details',

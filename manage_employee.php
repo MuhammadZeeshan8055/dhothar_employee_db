@@ -3,14 +3,24 @@
 include('session.php');
 include('database.php');
 include('includes/batch_number_helper.php');
+include('includes/companies_helper.php');
 
 $obj = new Database();
 
 // Ensure column exists + assign batch numbers by joining date
 batch_number_rebuild($obj);
 
-$obj->select("add_employee_details", "*", null, null, "date_joining ASC, id ASC");
+$filter_company = trim($_GET['filter_company'] ?? '');
+$where = null;
+if ($filter_company !== '') {
+    $where = "company_name = '" . $obj->escape($filter_company) . "'";
+}
+
+$obj->select("add_employee_details", "*", null, $where, "date_joining ASC, id ASC");
 $employees = $obj->getResult();
+if (!is_array($employees)) {
+    $employees = [];
+}
 
 ?>
 <!DOCTYPE html>
@@ -112,8 +122,21 @@ $employees = $obj->getResult();
 
             <hr />
 
+            <div class="row" style="margin-bottom: 15px;">
+                <div class="col-md-12">
+                    <form method="get" action="manage_employee" class="form-inline">
+                        <label class="control-label" style="margin-right: 8px;">Company</label>
+                        <select name="filter_company" class="form-control" style="margin-right: 8px; min-width: 260px;">
+                            <option value="">All Companies</option>
+                            <?= companies_options_html($obj, $filter_company) ?>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm" style="margin-right: 6px;">Apply</button>
+                        <a href="manage_employee" class="btn btn-default btn-sm">Clear</a>
+                    </form>
+                </div>
+            </div>
 
-            <h3>Exporting Table Data</h3>
+            <h3>Exporting Table Data<?= $filter_company !== '' ? ' — ' . htmlspecialchars($filter_company) : ''; ?></h3>
             <br />
             <script type="text/javascript">
                 jQuery(document).ready(function ($) {
@@ -142,8 +165,8 @@ $employees = $obj->getResult();
                         <th>Designation</th>
                         <th>Passport No</th>
                         <th>Nationality</th>
-                        <th>Gross Salary</th>
-                        <th>Net Salary</th>
+                        <th>Contract Type</th>
+                        <th>Company Name</th>
                         <th>Date Joining</th>
                         <th>Profile Pic</th>
                         <th>Status</th>
@@ -181,11 +204,22 @@ $employees = $obj->getResult();
                             </td>
 
                             <td>
-                                <?php echo $emp['gross_salary']; ?>
+                                <?php
+                                $contract = $emp['type_of_contract'] ?? '';
+                                if ($contract === 'full_time') {
+                                    echo 'Full Time';
+                                } elseif ($contract === 'part_time') {
+                                    echo 'Part Time';
+                                } elseif ($contract === 'contract') {
+                                    echo 'Contract';
+                                } else {
+                                    echo htmlspecialchars($contract);
+                                }
+                                ?>
                             </td>
 
                             <td>
-                                <?php echo $emp['net_salary']; ?>
+                                <?php echo htmlspecialchars($emp['company_name'] ?? ''); ?>
                             </td>
 
                             <td>
