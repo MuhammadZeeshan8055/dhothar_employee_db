@@ -3,8 +3,10 @@
 include('session.php');
 include('database.php');
 include('includes/companies_helper.php');
+include('includes/batch_number_helper.php');
 
 $obj = new Database();
+batch_number_ensure_column($obj);
 
 if (isset($_POST['add_employee'])) {
 
@@ -97,6 +99,9 @@ if (isset($_POST['add_employee'])) {
     $insert = $obj->insert("add_employee_details", $data);
 
     if ($insert) {
+        // Re-number this company by joining date (D0001, D0002, ...)
+        batch_number_rebuild($obj, $_POST['company_name'] ?? '');
+
         $_SESSION['toast'] = [
             'type' => 'success',
             'message' => 'Employee added successfully!'

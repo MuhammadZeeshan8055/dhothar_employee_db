@@ -3,8 +3,10 @@
 include('session.php');
 include('database.php');
 include('includes/companies_helper.php');
+include('includes/batch_number_helper.php');
 
 $obj = new Database();
+batch_number_ensure_column($obj);
 
 if (isset($_GET['id'])) {
     $id = $_GET['id'];
@@ -108,7 +110,21 @@ if (isset($_POST['update_employee'])) {
         "profile_pic" => $profile_pic
     );
 
+    $old_company = $_POST['old_company_name'] ?? '';
+    $new_company = $_POST['company_name'] ?? '';
+
     $obj->update("add_employee_details", $data, "id=$id");
+
+    // Re-number by joining date (old + new company if changed)
+    $map = batch_number_company_map();
+    if (isset($map[$new_company])) {
+        batch_number_rebuild($obj, $new_company);
+    } else {
+        batch_number_clear_employee($obj, $id);
+    }
+    if ($old_company !== '' && $old_company !== $new_company && isset($map[$old_company])) {
+        batch_number_rebuild($obj, $old_company);
+    }
 
     $_SESSION['toast'] = [
         'type' => 'success',
@@ -223,6 +239,8 @@ if (isset($_POST['update_employee'])) {
                                         <div class="col-md-6">
 
                                             <input type="hidden" name="id" value="<?= $emp['id'] ?>">
+                                            <input type="hidden" name="old_company_name"
+                                                value="<?= htmlspecialchars($emp['company_name'] ?? '') ?>">
 
                                             <div class="col-md-12">
                                                 <label class="control-label">Name</label>
@@ -237,6 +255,13 @@ if (isset($_POST['update_employee'])) {
                                                     <option value="">--Select Company--</option>
                                                     <?= companies_options_html($obj, $emp['company_name'] ?? '') ?>
                                                 </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="control-label">Batch Number</label>
+                                                <input type="text" class="form-control" readonly
+                                                    value="<?= htmlspecialchars($emp['batch_number'] ?? '') ?>"
+                                                    placeholder="Assigned by joining date">
                                             </div>
                                             <div class="clear"></div><br>
 

@@ -2,10 +2,14 @@
 
 include('session.php');
 include('database.php');
+include('includes/batch_number_helper.php');
 
 $obj = new Database();
 
-$obj->select("add_employee_details", "*");
+// Ensure column exists + assign batch numbers by joining date
+batch_number_rebuild($obj);
+
+$obj->select("add_employee_details", "*", null, null, "date_joining ASC, id ASC");
 $employees = $obj->getResult();
 
 ?>
@@ -133,6 +137,7 @@ $employees = $obj->getResult();
                 <thead>
                     <tr>
                         <th>S.no</th>
+                        <th>Batch No</th>
                         <th>Name</th>
                         <th>Designation</th>
                         <th>Passport No</th>
@@ -153,6 +158,10 @@ $employees = $obj->getResult();
                         <tr>
                             <td>
                                 <?php echo $sno++; ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($emp['batch_number'] ?? ''); ?>
                             </td>
 
                             <td>
