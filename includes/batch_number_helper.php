@@ -17,6 +17,8 @@ function batch_number_company_map()
         'DHOTHAR HR SERVICES S.R.L' => ['DHOTHAR HR', 'D'],
         'DHOTHAR INTERNATINOAL IMPEX S.R.L' => ['DHOTHAR IMPEX', 'I'],
         'DIG LOGISTICS S.R.L' => ['DIG LOGISTICS', 'L'],
+        'PASIO' => ['PASIO', 'P'],
+        'RENT WITH ME S.R.L' => ['RENT S.R.L', 'R'],
     ];
 }
 
