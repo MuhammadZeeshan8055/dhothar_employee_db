@@ -140,20 +140,40 @@ if (!is_array($employees)) {
             <br />
             <script type="text/javascript">
                 jQuery(document).ready(function ($) {
+                    // Export all employee form fields; skip Profile Pic + Action
+                    var exportOpts = {
+                        columns: ':not(.no-export)',
+                        format: {
+                            body: function (data) {
+                                if (typeof data === 'string') {
+                                    return data.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                                }
+                                return data;
+                            }
+                        }
+                    };
+
                     var $table4 = jQuery("#table-4");
                     $table4.DataTable({
                         dom: 'Bfrtip',
                         buttons: [
-                            'copyHtml5',
-                            'excelHtml5',
-                            'csvHtml5',
-                            'pdfHtml5'
+                            { extend: 'copyHtml5', exportOptions: exportOpts },
+                            { extend: 'excelHtml5', exportOptions: exportOpts, title: 'Employees' },
+                            { extend: 'csvHtml5', exportOptions: exportOpts },
+                            { extend: 'pdfHtml5', exportOptions: exportOpts, orientation: 'landscape', pageSize: 'A3' }
+                        ],
+                        // Keep the on-screen table focused; full details still go to Excel
+                        columnDefs: [
+                            {
+                                targets: 'extra-col',
+                                visible: false
+                            },
+                            {
+                                targets: -1,
+                                orderable: false
+                            }
                         ]
                     });
-
-
-
-
                 });
             </script>
             <table class="table table-bordered datatable table-3" id="table-4">
@@ -162,89 +182,108 @@ if (!is_array($employees)) {
                         <th>S.no</th>
                         <th>Batch No</th>
                         <th>Name</th>
+                        <th>Company Name</th>
                         <th>Designation</th>
                         <th>Passport No</th>
                         <th>Nationality</th>
                         <th>Contract Type</th>
-                        <th>Company Name</th>
                         <th>Date Joining</th>
-                        <th>Profile Pic</th>
+                        <th class="extra-col">Date of Birth</th>
+                        <th class="extra-col">Address</th>
+                        <th class="extra-col">Work Permit Date</th>
+                        <th class="extra-col">Work Permit No</th>
+                        <th class="extra-col">Contract No</th>
+                        <th class="extra-col">Passport Issue Date</th>
+                        <th class="extra-col">Passport Expiry Date</th>
+                        <th class="extra-col">TRC No</th>
+                        <th class="extra-col">CNP</th>
+                        <th class="extra-col">TRC Expiry</th>
+                        <th class="extra-col">Driving License</th>
+                        <th class="extra-col">Driving License Type</th>
+                        <th class="extra-col">License Issue Date</th>
+                        <th class="extra-col">License Expiry</th>
+                        <th class="extra-col">Gross Salary</th>
+                        <th class="extra-col">Net Salary</th>
+                        <th class="extra-col">IBAN</th>
+                        <th class="extra-col">Bank Name</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th class="extra-col">Work Type</th>
+                        <th class="no-export">Profile Pic</th>
+                        <th class="no-export">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php
                     $sno = 1;
                     foreach ($employees as $emp) {
+                        $contract = $emp['type_of_contract'] ?? '';
+                        if ($contract === 'full_time') {
+                            $contract_label = 'Full Time';
+                        } elseif ($contract === 'part_time') {
+                            $contract_label = 'Part Time';
+                        } elseif ($contract === 'contract') {
+                            $contract_label = 'Contract';
+                        } else {
+                            $contract_label = $contract;
+                        }
+
+                        $work_type = $emp['work_type'] ?? '';
+                        if ($work_type === 'food_delivery') {
+                            $work_type_label = 'Food Delivery';
+                        } elseif ($work_type === 'ridesharing') {
+                            $work_type_label = 'Ridesharing';
+                        } elseif ($work_type === 'others') {
+                            $work_type_label = 'Others';
+                        } else {
+                            $work_type_label = $work_type;
+                        }
                         ?>
                         <tr>
+                            <td><?php echo $sno++; ?></td>
+                            <td><?php echo htmlspecialchars($emp['batch_number'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['name'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['company_name'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['designation'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['passport_no'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['nationality'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($contract_label); ?></td>
+                            <td><?php echo formatDate($emp['date_joining'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['date_of_birth'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['address'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['work_permit_date'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['work_permit_no'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['contract_no'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['passport_issue_date'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['passport_expiry_date'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['trc_no'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['cnp'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['trc_expiry'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['driving_license'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['driving_license_type'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['license_issue_date'] ?? ''); ?></td>
+                            <td><?php echo formatDate($emp['license_expiry'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['gross_salary'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['net_salary'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['iban'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($emp['bank_name'] ?? ''); ?></td>
                             <td>
-                                <?php echo $sno++; ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($emp['batch_number'] ?? ''); ?>
-                            </td>
-
-                            <td>
-                                <?php echo $emp['name']; ?>
-                            </td>
-
-                            <td>
-                                <?php echo $emp['designation']; ?>
-                            </td>
-
-                            <td>
-                                <?php echo $emp['passport_no']; ?>
-                            </td>
-
-                            <td>
-                                <?php echo $emp['nationality']; ?>
-                            </td>
-
-                            <td>
-                                <?php
-                                $contract = $emp['type_of_contract'] ?? '';
-                                if ($contract === 'full_time') {
-                                    echo 'Full Time';
-                                } elseif ($contract === 'part_time') {
-                                    echo 'Part Time';
-                                } elseif ($contract === 'contract') {
-                                    echo 'Contract';
-                                } else {
-                                    echo htmlspecialchars($contract);
-                                }
-                                ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($emp['company_name'] ?? ''); ?>
-                            </td>
-
-                            <td>
-                                <?php echo formatDate($emp['date_joining']); ?>
-                            </td>
-
-                            <td style="text-align: center;">
-                                <?php if (!empty($emp['profile_pic'])) { ?>
-                                    <img src="<?= $base_url ?>uploads/<?php echo $emp['profile_pic']; ?>" class="avatar"
-                                        loading="lazy" decoding="async" width="50" height="50" style="border-radius:50%;">
-                                <?php } else { ?>
-                                    <img src="https://via.placeholder.com/50" width="50" height="50" style="border-radius:50%;">
-                                <?php } ?>
-                            </td>
-
-                            <td>
-                                <?php if ($emp['status'] == 1): ?>
+                                <?php if (($emp['status'] ?? '') == 1): ?>
                                     <span class="badge badge-active">Active</span>
-                                <?php elseif ($emp['status'] == 2): ?>
+                                <?php elseif (($emp['status'] ?? '') == 2): ?>
                                     <span class="badge badge-leave">Leave</span>
                                 <?php else: ?>
                                     <span class="badge badge-inactive">Inactive</span>
                                 <?php endif; ?>
                             </td>
-
+                            <td><?php echo htmlspecialchars($work_type_label); ?></td>
+                            <td style="text-align: center;">
+                                <?php if (!empty($emp['profile_pic'])) { ?>
+                                    <img src="<?= $base_url ?>uploads/<?php echo htmlspecialchars($emp['profile_pic']); ?>" class="avatar"
+                                        loading="lazy" decoding="async" width="50" height="50" style="border-radius:50%;">
+                                <?php } else { ?>
+                                    <img src="https://via.placeholder.com/50" width="50" height="50" style="border-radius:50%;">
+                                <?php } ?>
+                            </td>
                             <td>
                                 <div style="display:flex; gap:10px;">
                                     <a href="employee_edit?id=<?php echo $emp['id']; ?>"
@@ -252,19 +291,12 @@ if (!is_array($employees)) {
                                         <span class="entypo-pencil"></span>
                                         Edit
                                     </a>
-                                    <!-- <a href="manage_employee?id=<?php echo $emp['id']; ?>&type=delete"
-                                        class="btn btn-danger btn-sm delete-btn">
-                                        <span class="entypo-trash"></span>
-                                        Delete
-                                    </a> -->
                                     <button class="btn btn-danger btn-sm delete-btn" data-id="<?= $emp['id']; ?>">
                                         <span class="entypo-trash"></span>
                                         Delete
                                     </button>
                                 </div>
-
                             </td>
-
                         </tr>
                     <?php } ?>
                 </tbody>
