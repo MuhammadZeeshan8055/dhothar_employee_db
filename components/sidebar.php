@@ -9,7 +9,7 @@
 $current_page = basename($_SERVER['SCRIPT_NAME'], '.php');
 
 // Which pages belong to each menu group
-$employee_pages = array('add_employee', 'manage_employee', 'employee_edit');
+$employee_pages = array('add_employee', 'manage_employee', 'employee_edit', 'manage_leave');
 $companies_pages = array('manage_companies', 'manage_vehicle_companies');
 $delivery_pages = array('delivery_settings', 'delivery_earnings');
 $ridesharing_pages = array('ride_sharing_settings', 'ride_sharing_earnings');
@@ -115,6 +115,9 @@ if ($is_rate_manager) {
                     <li class="<?= $manage_employee_active ?>">
                         <a href="manage_employee"><span class="title">Manage Employees</span></a>
                     </li>
+                    <li class="<?= sidebar_item_class($current_page, 'manage_leave') ?>">
+                        <a href="manage_leave"><span class="title">Employee Leave</span></a>
+                    </li>
                 </ul>
             </li>
 
@@ -140,6 +143,9 @@ if ($is_rate_manager) {
                     </li>
                     <li class="<?= $manage_employee_active ?>">
                         <a href="manage_employee"><span class="title">Manage Employees</span></a>
+                    </li>
+                    <li class="<?= sidebar_item_class($current_page, 'manage_leave') ?>">
+                        <a href="manage_leave"><span class="title">Employee Leave</span></a>
                     </li>
                 </ul>
             </li>

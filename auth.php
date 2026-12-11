@@ -129,6 +129,7 @@ function requirePageAccess()
         'add_employee',
         'manage_employee',
         'employee_edit',
+        'manage_leave',
         'check_passport',
         'delete_employee',
     ], true)) {
