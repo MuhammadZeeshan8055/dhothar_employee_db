@@ -182,9 +182,6 @@ $earnings = ride_enrich_earnings_with_company($obj, $obj->getResult() ?: []);
 $progress_year = $filter_year ?: $form_year;
 $progress_week = $filter_week ?: $form_week;
 
-// Keep Leave status up to date from leave dates
-leave_update_all_status($obj);
-
 $progress = ride_progress_for_week($obj, $progress_year, $progress_week);
 $missingEarnings = $progress['missing'];
 $totalRateSettings = $progress['total_with_rates'];

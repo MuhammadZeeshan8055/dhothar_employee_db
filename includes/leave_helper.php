@@ -122,9 +122,14 @@ function leave_update_employee_status($db, $employee_id)
         return;
     }
 
-    // No leave today but status is Leave -> set Active
+    // No leave today, but status is Leave:
+    // Only set Active again if this employee has leave rows in employee_leave.
+    // Manual Leave (status set in employee form, no leave dates) stays Leave.
     if ($on_leave == false && $status == 2) {
-        $db->update('add_employee_details', array('status' => 1), "id = $employee_id");
+        $leave_rows = (int) $db->count('employee_leave', '*', "employee_id = $employee_id");
+        if ($leave_rows > 0) {
+            $db->update('add_employee_details', array('status' => 1), "id = $employee_id");
+        }
     }
 }
 
@@ -144,10 +149,15 @@ function leave_update_all_status($db)
                AND e.status != 2";
     $db->execute($sql1);
 
-    // Set Active when leave is finished
+    // Set Active only when leave dates finished.
+    // Do NOT touch manual Leave (status = 2 but no rows in employee_leave).
     $sql2 = "UPDATE add_employee_details e
              SET e.status = 1
              WHERE e.status = 2
+               AND EXISTS (
+                   SELECT 1 FROM employee_leave l2
+                   WHERE l2.employee_id = e.id
+               )
                AND NOT EXISTS (
                    SELECT 1 FROM employee_leave l
                    WHERE l.employee_id = e.id

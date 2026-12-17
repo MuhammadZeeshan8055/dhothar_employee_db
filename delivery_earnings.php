@@ -173,9 +173,6 @@ $vehicleCompanies = vehicle_company_filter_options($obj);
 $progress_year = $filter_year ?: $form_year;
 $progress_week = $filter_week ?: $form_week;
 
-// Keep Leave status up to date from leave dates
-leave_update_all_status($obj);
-
 // An employee is eligible when they have settings for this week or any earlier
 // week. get_rate_settings_for_week() also supports old settings without a week.
 $weekRateSettings = [];
