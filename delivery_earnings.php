@@ -374,9 +374,15 @@ $form_range_label = week_range_label($current_start, $current_end);
                                                     data-allow-clear="true" data-placeholder="Search employee..." required>
                                                     <option value=""></option>
                                                     <?php foreach ($employees as $emp): ?>
+                                                        <?php
+                                                        // Only Active employees in the entry dropdown
+                                                        if (!employee_is_active($emp['status'] ?? 1)) {
+                                                            continue;
+                                                        }
+                                                        ?>
                                                         <option value="<?= (int) $emp['id']; ?>"
                                                             <?= (int) $emp['id'] === $form_employee_id ? 'selected' : ''; ?>>
-                                                            <?= htmlspecialchars(($emp['name'] ?? '') . ' - ' . ($emp['company_name'] ?? '') . ' - ' . ($emp['type_of_contract'] ?? '') . employee_status_option_suffix($emp['status'] ?? 1)); ?>
+                                                            <?= htmlspecialchars(($emp['name'] ?? '') . ' - ' . ($emp['company_name'] ?? '') . ' - ' . ($emp['type_of_contract'] ?? '')); ?>
                                                         </option>
                                                     <?php endforeach; ?>
                                                 </select>
