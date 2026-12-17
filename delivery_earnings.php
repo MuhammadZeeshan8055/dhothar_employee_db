@@ -173,14 +173,19 @@ $vehicleCompanies = vehicle_company_filter_options($obj);
 $progress_year = $filter_year ?: $form_year;
 $progress_week = $filter_week ?: $form_week;
 
+// Keep Leave status up to date from leave dates
+leave_update_all_status($obj);
+
 // An employee is eligible when they have settings for this week or any earlier
 // week. get_rate_settings_for_week() also supports old settings without a week.
 $weekRateSettings = [];
+$on_leave_ids = leave_employee_ids_for_week($obj, $progress_year, $progress_week);
+
 foreach ($employees as $employee) {
     $employeeId = (int) ($employee['id'] ?? 0);
 
-    // Leave / Inactive people stay in the list, but do not count as "remaining earnings"
-    if (!employee_is_active($employee['status'] ?? 0)) {
+    // Skip Leave / Inactive / leave dates in this week
+    if (leave_should_skip_earnings($obj, $employee, $progress_year, $progress_week, $on_leave_ids)) {
         continue;
     }
 

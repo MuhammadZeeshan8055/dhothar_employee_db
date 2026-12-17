@@ -195,6 +195,96 @@ function leave_get_today($db)
     return array();
 }
 
+// Get Monday + Sunday dates for an ISO week
+function leave_week_dates($week_year, $week_number)
+{
+    $dt = new DateTime();
+    $dt->setISODate((int) $week_year, (int) $week_number, 1);
+    $start = $dt->format('Y-m-d');
+
+    $dt->setISODate((int) $week_year, (int) $week_number, 7);
+    $end = $dt->format('Y-m-d');
+
+    return array($start, $end);
+}
+
+/**
+ * Employee IDs who have leave during this week.
+ * Returns: array like [12 => true, 45 => true]
+ */
+function leave_employee_ids_for_week($db, $week_year, $week_number)
+{
+    leave_ensure_table($db);
+
+    $dates = leave_week_dates($week_year, $week_number);
+    $week_start = $db->escape($dates[0]);
+    $week_end = $db->escape($dates[1]);
+
+    // Leave overlaps week when leave_from <= week_end AND leave_to >= week_start
+    $where = "leave_from <= '$week_end' AND leave_to >= '$week_start'";
+    $db->select('employee_leave', 'employee_id', null, $where);
+    $rows = $db->getResult();
+
+    $ids = array();
+
+    if (!empty($rows) && is_array($rows)) {
+        foreach ($rows as $row) {
+            $id = (int) $row['employee_id'];
+            if ($id > 0) {
+                $ids[$id] = true;
+            }
+        }
+    }
+
+    return $ids;
+}
+
+/**
+ * Should we skip this employee from remaining earnings?
+ * Skip when:
+ *   - status is Leave (2) or Inactive (0)
+ *   - OR they have leave dates in this week
+ */
+function leave_should_skip_earnings($db, $employee, $week_year, $week_number, $on_leave_ids = null)
+{
+    if (!is_array($employee) || empty($employee['id'])) {
+        return true;
+    }
+
+    $status = 1;
+    if (isset($employee['status']) && $employee['status'] !== '' && $employee['status'] !== null) {
+        $status = $employee['status'];
+    }
+
+    // Only Active employees are counted
+    if ((int) $status != 1) {
+        return true;
+    }
+
+    $employee_id = (int) $employee['id'];
+
+    // Use ready-made list when available (faster)
+    if (is_array($on_leave_ids)) {
+        if (isset($on_leave_ids[$employee_id]) && $on_leave_ids[$employee_id] == true) {
+            return true;
+        }
+        return false;
+    }
+
+    // Fallback: check leave table for this one employee
+    $dates = leave_week_dates($week_year, $week_number);
+    $week_start = $db->escape($dates[0]);
+    $week_end = $db->escape($dates[1]);
+    $where = "employee_id = $employee_id AND leave_from <= '$week_end' AND leave_to >= '$week_start'";
+    $count = (int) $db->count('employee_leave', '*', $where);
+
+    if ($count > 0) {
+        return true;
+    }
+
+    return false;
+}
+
 // Employee dropdown options (skip inactive)
 function leave_employee_options($db)
 {

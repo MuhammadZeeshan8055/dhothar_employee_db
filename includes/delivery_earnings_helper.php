@@ -14,6 +14,7 @@
 
 require_once __DIR__ . '/vehicle_companies_helper.php';
 require_once __DIR__ . '/employee_status_helper.php';
+require_once __DIR__ . '/leave_helper.php';
 require_once __DIR__ . '/paid_lock_helper.php';
 
 /** Format amount for DB insert/update (2 decimals). */
@@ -391,6 +392,7 @@ function delivery_missing_exact_rates_for_week($obj, $week_year, $week_number)
 
     // Step 3: build the missing list
     $missing = [];
+    $on_leave_ids = leave_employee_ids_for_week($obj, $week_year, $week_number);
 
     foreach ($employees as $employee) {
         if (!is_array($employee)) {
@@ -403,12 +405,8 @@ function delivery_missing_exact_rates_for_week($obj, $week_year, $week_number)
 
         $employee_id = (int) $employee['id'];
 
-        // Only Active people count as "work still to do"
-        $status = 1;
-        if (isset($employee['status'])) {
-            $status = $employee['status'];
-        }
-        if (!employee_is_active($status)) {
+        // Skip Leave / Inactive / leave dates in this week
+        if (leave_should_skip_earnings($obj, $employee, $week_year, $week_number, $on_leave_ids)) {
             continue;
         }
 

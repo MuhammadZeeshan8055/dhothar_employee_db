@@ -301,6 +301,7 @@ function ride_settings_toast($type, $message)
 
 require_once __DIR__ . '/vehicle_companies_helper.php';
 require_once __DIR__ . '/employee_status_helper.php';
+require_once __DIR__ . '/leave_helper.php';
 require_once __DIR__ . '/paid_lock_helper.php';
 
 /**
@@ -360,6 +361,7 @@ function ride_missing_exact_rates_for_week($obj, $week_year, $week_number)
 
     // Step 3: build the missing list
     $missing = [];
+    $on_leave_ids = leave_employee_ids_for_week($obj, $week_year, $week_number);
 
     foreach ($employees as $employee) {
         if (!is_array($employee)) {
@@ -372,12 +374,8 @@ function ride_missing_exact_rates_for_week($obj, $week_year, $week_number)
 
         $employee_id = (int) $employee['id'];
 
-        // Only Active people count as "work still to do"
-        $status = 1;
-        if (isset($employee['status']) && $employee['status'] !== '' && $employee['status'] !== null) {
-            $status = $employee['status'];
-        }
-        if ((int) $status !== 1) {
+        // Skip Leave / Inactive / leave dates in this week
+        if (leave_should_skip_earnings($obj, $employee, $week_year, $week_number, $on_leave_ids)) {
             continue;
         }
 
@@ -479,9 +477,15 @@ function ride_progress_for_week($obj, $week_year, $week_number)
 
     $withRates = [];
     $missing = [];
+    $on_leave_ids = leave_employee_ids_for_week($obj, $week_year, $week_number);
 
     foreach ($employees as $emp) {
         if (!is_array($emp) || empty($emp['id'])) {
+            continue;
+        }
+
+        // Skip Leave / Inactive / leave dates in this week
+        if (leave_should_skip_earnings($obj, $emp, $week_year, $week_number, $on_leave_ids)) {
             continue;
         }
 
@@ -489,11 +493,6 @@ function ride_progress_for_week($obj, $week_year, $week_number)
         $status = $emp['status'] ?? 1;
         if ($status === '' || $status === null) {
             $status = 1;
-        }
-
-        // Leave / Inactive: keep history, but do not count as remaining work
-        if ((int) $status !== 1) {
-            continue;
         }
 
         $eid = (int) $emp['id'];
