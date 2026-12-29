@@ -51,6 +51,18 @@
     box-shadow: none;
 }
 
+/* Number fields: typed values only — hide spinner arrows */
+#earningForm input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+#earningForm input[type="number"]::-webkit-outer-spin-button,
+#earningForm input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 #earningForm .row {
     margin-bottom: 4px;
 }

@@ -301,6 +301,17 @@
 
         $('.calc-input').on('input change', recalculate);
 
+        // Number fields: typed values only — mouse wheel must not step up/down
+        var earningForm = document.getElementById('earningForm');
+        if (earningForm) {
+            earningForm.addEventListener('wheel', function (e) {
+                var target = e.target;
+                if (target && target.matches && target.matches('input[type="number"]') && document.activeElement === target) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
         $('#week_year').on('change', function () {
             rebuildWeeks($(this).val(), $('#week_number').val());
             refreshDateRange();
