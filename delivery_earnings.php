@@ -641,6 +641,8 @@ $form_range_label = week_range_label($current_start, $current_end);
                         <th>Employee</th>
                         <th>Company</th>
                         <th>Service Provider</th>
+                        <th>Vehicle Type</th>
+                        <th>Vehicle Company Name</th>
                         <th>Year</th>
                         <th>Week</th>
                         <th>Date Range</th>
@@ -696,6 +698,8 @@ $form_range_label = week_range_label($current_start, $current_end);
                                 </td>
                                 <td><?= htmlspecialchars($row['company_name'] ?? ''); ?></td>
                                 <td><?= htmlspecialchars($row['service_providers'] ?? ''); ?></td>
+                                <td><?= htmlspecialchars($row['vehicle_type'] ?? ''); ?></td>
+                                <td><?= htmlspecialchars($row['vehicle_company_name'] ?? ''); ?></td>
                                 <td data-order="<?= (int) ($row['week_year'] ?? 0); ?>"><?= htmlspecialchars($row['week_year'] ?? ''); ?></td>
                                 <td data-order="<?= (int) ($row['week_number'] ?? 0); ?>"><?= !empty($row['week_number']) ? 'Week ' . (int) $row['week_number'] : ''; ?></td>
                                 <td><?= htmlspecialchars($rangeLabel); ?></td>
@@ -832,9 +836,9 @@ $form_range_label = week_range_label($current_start, $current_end);
                         exportOptions: exportOpts
                     }
                 ],
-                order: [[7, 'desc'], [8, 'desc']],
+                order: [[9, 'desc'], [10, 'desc']],
                 columnDefs: [
-                    { orderable: false, targets: [0, 21] }
+                    { orderable: false, targets: [0, 23] }
                 ]
             });
 
